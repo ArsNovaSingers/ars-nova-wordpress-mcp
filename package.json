@@ -10,7 +10,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "clean": "rm -rf dist",
-    "test": "tsx --test src/tools/media-sideload.test.ts"
+    "test": "tsx --test src/tools/media-sideload.test.ts src/services/environment.test.ts"
   },
   "engines": {
     "node": ">=18"

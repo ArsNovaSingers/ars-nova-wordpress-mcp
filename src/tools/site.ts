@@ -22,6 +22,7 @@ import {
   type WPThemeItem,
 } from "../types.js";
 import { ENV_LABEL } from "../constants.js";
+import { isLiveEnvironment } from "../services/environment.js";
 
 // -----------------------------------------------------------------------------
 // wp_get_site_info — combines /wp-json (root) + /wp/v2/settings (admin)
@@ -295,7 +296,7 @@ Returns the site URL and environment label so you can confirm you are on the cor
     async () => {
       const siteUrl = getSiteUrl();
       const label = ENV_LABEL;
-      const isLive = !siteUrl.includes("kinsta.cloud") && !siteUrl.includes("staging") && !siteUrl.includes("dev");
+      const isLive = isLiveEnvironment({ environment: process.env.WP_ENVIRONMENT, label: process.env.WP_ENV_LABEL, url: siteUrl });
       const warning = isLive
         ? "🔴 THIS IS THE LIVE PRODUCTION SITE. Changes are immediately public."
         : "🟢 This is a dev/staging site. Safe to experiment.";

@@ -31,6 +31,7 @@ import { registerPassthroughTools } from "./tools/passthrough.js";
 import { registerFeaturedImageTools } from "./tools/featured-image.js";
 import { registerGravityFormsTools } from "./tools/gravity-forms.js";
 import { registerAskSettingsTools } from "./tools/ask-settings.js";
+import { registerEmailShareTools } from "./tools/email-share.js";
 
 export function validateEnvOrExit(): void {
   const missing = REQUIRED_ENV_VARS.filter((v) => !process.env[v]?.trim());
@@ -78,6 +79,7 @@ export function createServer(): McpServer {
   registerFeaturedImageTools(server);
   registerGravityFormsTools(server);
   registerAskSettingsTools(server);
+  registerEmailShareTools(server);
 
   return server;
 }

@@ -113,8 +113,9 @@ Returns: { count, total, items: [{ id, url, action_code, action_data, enabled, h
           `${REDIRECTION_NS}/redirect`,
           "GET",
           {
-            per_page: params.per_page,
-            page: params.page,
+            // Redirection's page index is 0-based and it rejects per_page below 5.
+            per_page: Math.max(5, params.per_page),
+            page: params.page - 1,
             ...(params.search ? { filterBy: { url: params.search } } : {}),
           }
         );

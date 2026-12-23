@@ -28,6 +28,12 @@ const UpdateSchema = z.object({
     .describe("Model for the provider Ask will use after this call (ask_provider if you send it, otherwise the current one). Claude: claude-sonnet-5-5, claude-haiku-5-5 or claude-opus-5-5. Gemini: an id like gemini-3.8-flash. Stored in that provider's own setting, which the website chat also uses when it runs on the same provider."),
   ask_daily_cap: z.number().int().min(1).max(500).optional()
     .describe("Messages per singer per day, 1 to 500."),
+  livestream_singers: z.boolean().optional()
+    .describe("ANA-8: singers who sang a concert get its livestream link from the Help Chat (Hub roster; with no roster, the project's groups). Off by default."),
+  livestream_inperson_early: z.boolean().optional()
+    .describe("ANA-8: in-person tickets open the livestream link before the stream has ended. Off by default: only a livestream ticket does until it ends."),
+  livestream_trust_account_email: z.boolean().optional()
+    .describe("ANA-8: show the link in chat when the only match is the account email on a guest order. Off by default: it is emailed instead."),
   response_format: ResponseFormatField,
 }).strict();
 type UpdateInput = z.infer<typeof UpdateSchema>;
@@ -35,7 +41,7 @@ type UpdateInput = z.infer<typeof UpdateSchema>;
 /** The request body: only the settings the caller sent, never response_format. */
 export function buildAskSettingsBody(params: Partial<UpdateInput>): Record<string, unknown> {
   const body: Record<string, unknown> = {};
-  for (const k of ["ask_enabled", "ask_provider", "model", "ask_daily_cap"] as const) {
+  for (const k of ["ask_enabled", "ask_provider", "model", "ask_daily_cap", "livestream_singers", "livestream_inperson_early", "livestream_trust_account_email"] as const) {
     if (params[k] !== undefined) body[k] = params[k];
   }
   return body;
@@ -52,7 +58,7 @@ export function registerAskSettingsTools(server: McpServer): void {
     "wp_get_ask_settings",
     {
       title: "Get Singers Hub Ask settings",
-      description: `Read the Ask tab settings of the Ars Nova Assistant plugin on the site this connector points at: ask_enabled, ask_provider, model (for that provider), ask_daily_cap, and whether the API keys are set (claude_key_set, gemini_key_set, provider_key_set: true/false only, never the key). Also returns the allowed Claude models and the site URL. Requires admin. Read-only.`,
+      description: `Read the Ask tab settings of the Ars Nova Assistant plugin on the site this connector points at: ask_enabled, ask_provider, model (for that provider), ask_daily_cap, the livestream link switches (livestream_singers, livestream_inperson_early, livestream_trust_account_email), and whether the API keys are set (claude_key_set, gemini_key_set, provider_key_set: true/false only, never the key). Also returns the allowed Claude models and the site URL. Requires admin. Read-only.`,
       inputSchema: GetSchema.shape,
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
@@ -74,6 +80,7 @@ export function registerAskSettingsTools(server: McpServer): void {
 
 Args:
   - ask_enabled (boolean), ask_provider ('claude' | 'gemini'), model (string, see wp_get_ask_settings for the allowed Claude models), ask_daily_cap (integer 1 to 500). Send at least one.
+  - Livestream link switches (ANA-8; the Help Chat and every Assistant door): livestream_singers, livestream_inperson_early, livestream_trust_account_email (booleans).
   - response_format (enum): markdown | json.
 
 Returns: what changed, the values before, and the full settings after (same shape as wp_get_ask_settings).`,
@@ -84,7 +91,7 @@ Returns: what changed, the values before, and the full settings after (same shap
       try {
         const body = buildAskSettingsBody(params);
         if (Object.keys(body).length === 0) {
-          return toolError("Nothing to change. Send at least one of: ask_enabled, ask_provider, model, ask_daily_cap.");
+          return toolError("Nothing to change. Send at least one of: ask_enabled, ask_provider, model, ask_daily_cap, livestream_singers, livestream_inperson_early, livestream_trust_account_email.");
         }
         const r = await makeApiRequest<object>(ENDPOINT, "POST", undefined, body);
         return toolResult(render("Ask settings updated", r.data, params.response_format), r.data);

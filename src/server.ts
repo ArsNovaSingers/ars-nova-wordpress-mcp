@@ -31,6 +31,7 @@ import { registerPassthroughTools } from "./tools/passthrough.js";
 import { registerFeaturedImageTools } from "./tools/featured-image.js";
 import { registerGravityFormsTools } from "./tools/gravity-forms.js";
 import { registerAskSettingsTools } from "./tools/ask-settings.js";
+import { registerLivestreamAccessTools } from "./tools/livestream-access.js";
 import { registerScfdZipTools } from "./tools/scfd-zips.js";
 import { registerCalendarLinkTools } from "./tools/calendar-links.js";
 import { registerOrderStatusTool } from "./tools/order-status.js";
@@ -81,6 +82,7 @@ export function createServer(): McpServer {
   registerFeaturedImageTools(server);
   registerGravityFormsTools(server);
   registerAskSettingsTools(server);
+  registerLivestreamAccessTools(server);
   registerScfdZipTools(server);
   registerCalendarLinkTools(server);
   registerOrderStatusTool(server);

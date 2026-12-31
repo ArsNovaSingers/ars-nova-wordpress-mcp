@@ -35,6 +35,7 @@ import { registerLivestreamAccessTools } from "./tools/livestream-access.js";
 import { registerScfdZipTools } from "./tools/scfd-zips.js";
 import { registerCalendarLinkTools } from "./tools/calendar-links.js";
 import { registerOrderStatusTool } from "./tools/order-status.js";
+import { registerSingerInviteTool } from "./tools/singer-invite.js";
 
 export function validateEnvOrExit(): void {
   const missing = REQUIRED_ENV_VARS.filter((v) => !process.env[v]?.trim());
@@ -86,6 +87,7 @@ export function createServer(): McpServer {
   registerScfdZipTools(server);
   registerCalendarLinkTools(server);
   registerOrderStatusTool(server);
+  registerSingerInviteTool(server);
 
   return server;
 }
